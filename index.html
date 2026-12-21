@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta name="robots" content="noindex, nofollow"><script src="gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ceragon EMS - סקיצת דשבורד</title>
+  <meta name="description" content="סקיצת low-fi אינטראקטיבית של דשבורד CeraOS Web EMS">
+
+  <!-- Triple-redundant redirect to the current sketch (same pattern as DIDA):
+       1. <meta http-equiv="refresh">  works even without JS
+       2. window.location.replace()    faster, keeps the redirect out of history
+       3. visible <a>                  fallback if both fail -->
+  <meta http-equiv="refresh" content="0; url=D-UX-Direction/03-dashboard-layout-sketch.html">
+  <link rel="canonical" href="D-UX-Direction/03-dashboard-layout-sketch.html">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: #F2F2F2;
+      color: #222;
+    }
+    body { display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .fallback { text-align: center; max-width: 480px; }
+    .fallback h1 { font-size: 22px; font-weight: 700; color: #3b4a5c; margin-block-end: 8px; }
+    .fallback p { font-size: 15px; color: #555; line-height: 1.6; margin-block-end: 24px; }
+    .fallback a {
+      display: inline-block; background: #3b4a5c; color: #fff; text-decoration: none;
+      font-weight: 600; font-size: 15px; padding: 12px 28px; border-radius: 999px;
+    }
+    .fallback a:hover { background: #26303b; }
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid #ddd; border-block-start-color: #3b4a5c;
+      border-radius: 50%; margin: 0 auto 16px; animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  </style>
+
+  <script>
+    window.location.replace('D-UX-Direction/03-dashboard-layout-sketch.html');
+  </script>
+</head>
+<body>
+  <div class="fallback">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Ceragon EMS - סקיצת דשבורד</h1>
+    <p>טוען את הסקיצה...<br>אם הדף לא נטען אוטומטית:</p>
+    <a href="D-UX-Direction/03-dashboard-layout-sketch.html">לסקיצה</a>
+  </div>
+</body>
+</html>

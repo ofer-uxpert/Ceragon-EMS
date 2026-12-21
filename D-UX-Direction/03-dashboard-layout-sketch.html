@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><script src="../gate.js"></script>
+<meta charset="utf-8">
+<title>Dashboard - layout sketch (strip + exceptions)</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f2f2f2;color:#222;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+  .page{padding:20px 24px 60px;min-width:1420px}
+  h1{font-size:20px;margin:0 0 4px}
+  h2{font-size:15px;margin:28px 0 8px}
+  .sub{color:#555;margin:0 0 12px}
+  .app.demo{grid-template-columns:1fr}
+  .app{display:grid;grid-template-columns:180px minmax(0,1fr);border:1px solid #999;background:#fff;width:1366px}
+  .nav{background:#e4e4e4;border-right:1px solid #bbb;padding:10px;color:#555;font-size:12px;line-height:2}
+  .main{padding:10px 14px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .pagehead{display:flex;justify-content:space-between;color:#555;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:6px}
+
+  /* strip (Ofer's structure) */
+  .strip{display:flex;align-items:stretch;border:1px solid #888;background:#fff}
+  .f{padding:10px 12px;border-right:1px solid #ccc;display:flex;flex-direction:column;gap:6px;justify-content:center}
+  .f .l{font-size:12px;color:#555}
+  .f .v{font-size:18px;white-space:nowrap}
+  .chip{display:inline-block;border:1px solid #999;border-radius:4px;font-size:12px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+  .counts{display:flex;align-items:center;gap:14px;padding:8px 16px;border-right:1px solid #ccc}
+  .cnt{text-align:center}
+  .cnt b{display:inline-block;background:#5f6b7a;color:#fff;font-size:20px;padding:2px 10px;border-radius:4px}
+  .cnt div{font-size:12px;color:#333;margin-top:4px}
+  .arr{color:#888}
+  .barbox{padding:10px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .bar{display:flex;width:170px;height:12px;border-radius:6px;overflow:hidden;background:#ddd}
+  .leg{font-size:12px;display:flex;gap:10px}
+  .g{color:#2e7d32}.y{color:#8a5c00}.r{color:#c62828}.n{color:#666}
+
+  /* exceptions */
+  .exc{border:1px solid #888}
+  .exh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f4f4f4;border-bottom:1px solid #ccc}
+  .exh .t{font-size:15px;font-weight:700}
+  .grp{border-bottom:1px solid #ddd}
+  .grp:last-child{border-bottom:0}
+  .gh{padding:6px 12px;font-size:12px;color:#555;text-transform:uppercase;letter-spacing:.04em;background:#fafafa}
+  details{border-top:1px solid #eee}
+  summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:14px 70px 260px 1fr 150px;gap:8px;align-items:baseline;padding:6px 12px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"\25B8";color:#666}
+  details[open]>summary::before{content:"\25BE"}
+  .lvl1>summary{font-weight:600;background:#fcfcfc}
+  .lvl2>summary{padding-left:34px}
+  .sev{font-size:12px;font-weight:600}
+  .sev.r::before,.sev.y::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .sev.r::before{background:#c62828}.sev.y::before{background:#e0a800}
+  .link{color:#1a57a6;text-decoration:underline;font-size:12px}
+  .det{margin:2px 12px 10px 64px;padding:8px 12px;background:#f7f9fc;border:1px solid #d6dfeb;font-size:12px}
+  .det table{border-collapse:collapse}
+  .det td,.det th{padding:2px 14px 2px 0;text-align:left}
+  .det th{color:#555;font-weight:600}
+  .ok{padding:6px 12px 6px 34px;color:#555;font-size:12px;border-top:1px solid #eee}
+  .none{padding:12px;color:#2e7d32;font-weight:600}
+
+  /* tree + ticket */
+  .md{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:330px}
+  .tree{padding:6px 0;border-right:1px solid #ddd}
+  .node{display:grid;grid-template-columns:16px 230px 1fr auto;align-items:center;gap:6px;padding:5px 12px;cursor:pointer}
+  .node.l2{padding-left:34px;grid-template-columns:16px 208px 1fr}
+  .node:hover{background:#f3f6fa}
+  .node.sel{background:#e6eef8}
+  .node .why{color:#333}
+  .node .more{color:#555;font-size:12px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .dot.r{background:#c62828}.dot.y{background:#e0a800}
+  .node.l2{grid-template-columns:16px 208px 1fr auto}
+  .node.l3{padding-left:56px;grid-template-columns:16px 186px 1fr}
+  .node.l4{padding-left:78px;grid-template-columns:16px 164px 1fr;color:#555;font-size:12px}
+  .tw{color:#666}
+  .plus{display:inline-block;border:1px solid #999;border-radius:8px;padding:0 5px;font-size:11px;color:#444;margin-left:4px}
+  .pmap{display:inline-flex;gap:2px;vertical-align:middle}
+  .pmap i{display:inline-block;width:9px;height:12px;border-radius:2px}
+  .pmap.big i{width:10px;height:14px}
+  .dot.sq{border-radius:2px}
+  .barbox .leg{flex-wrap:wrap;max-width:230px}
+  .dot.n{background:transparent;border:1px solid #bbb}
+  .node.der{color:#555;font-size:12px}
+  .hint{color:#666;font-size:11px}
+  .mg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px dashed #777;border-radius:2px}
+  .mg em{font-style:normal;font-size:9px;color:#333}
+  .sn{font-size:11px;color:#555}
+  .nl{white-space:nowrap;text-decoration:underline;text-decoration-color:#9aa3ad;text-underline-offset:2px;cursor:pointer}
+  .okline{padding:8px 12px;color:#555;font-size:12px;border-top:1px solid #eee;margin-top:6px}
+  .ticket{padding:10px 14px;background:#fafbfd;display:flex;flex-direction:column;gap:8px;font-size:12px}
+  .tk-h{display:flex;align-items:center;gap:8px;font-size:14px}
+  .tk-x{margin-left:auto;color:#666;cursor:pointer}
+  .ticket table{border-collapse:collapse;border:1px solid #dde1e6;background:#fff;width:100%}
+  .ticket td,.ticket th{padding:4px 8px;text-align:left;border:1px solid #e6e9ed;vertical-align:top}
+  .ticket th{color:#555;background:#f5f6f8}
+  .ticket td:first-child{color:#555;background:#fafbfc}
+  .tk-act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .btn2{display:flex;align-items:center;justify-content:center;background:#4a5360;color:#fff;border:0;padding:7px 8px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+  .btn2:hover{background:#3a424d}
+
+  /* v6: rows as one-line cards, hierarchical indent kept */
+  .tree{background:#f3f4f6;padding:8px 0}
+  .node{background:#fff;border:1px solid #d5d8dd;border-radius:6px;margin:0 10px 6px 10px;padding:6px 10px !important;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+  .node.l2{margin-left:34px}
+  .node.l3{margin-left:58px}
+  .node.l4{margin-left:82px}
+  .node:hover{border-color:#9fb3cc;background:#fff}
+  .node.sel{background:#eef4fb;border-color:#1a57a6;box-shadow:none}
+  .node.der{background:transparent;border-style:dashed}
+  .okline{border-top:0;margin:4px 10px 0;padding:4px 0}
+
+  /* v7: component icon + colored fault tag */
+  .ico{display:inline-flex;width:16px;height:16px;color:#5b6472}
+  .ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3}
+  .ftag{display:inline-flex;align-items:center;gap:6px;padding:1px 9px;border-radius:11px;font-size:12px;font-weight:600}
+  .ftag.r{background:#fde8e8;color:#9b1c1c;border:1px solid #f3b9b9}
+  .ftag.y{background:#fff4d1;color:#6b4e00;border:1px solid #ecd48a}
+  .ftag .dot{width:8px;height:8px}
+
+  /* v8: toggle + panel view */
+  .seg2{display:inline-flex;border:1px solid #9aa3ad;border-radius:5px;overflow:hidden;margin:0 10px 8px;font-size:12px}
+  .seg2 span{padding:2px 12px;background:#fff;color:#333}
+  .seg2 span.on{background:#3b4a5c;color:#fff}
+  .chassis{margin:0 10px;border:1px solid #888;border-radius:4px;background:#e9ebee;padding:6px}
+  .chh{font-size:11px;color:#555;margin-bottom:6px}
+  .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .slot{background:#fff;border:1px solid #b9bec5;border-radius:3px;padding:5px;min-height:58px}
+  .slot.bad{border:2px solid #c62828}
+  .slot.missing{border:2px dashed #c62828;background:#fbf1f1}
+  .sh{font-size:11px;color:#333;margin-bottom:5px}
+  .sp{display:flex;gap:4px;flex-wrap:wrap}
+  .pp{display:inline-flex;align-items:flex-end;justify-content:center;width:18px;height:18px;border-radius:2px}
+  .pp em,.rp em{font-style:normal;font-size:9px;color:#fff;line-height:1}
+  .pp[style*="#cfcfcf"] em,.pp[style*="#e0a800"] em{color:#222}
+  .pp.psel{outline:2px solid #1a57a6;outline-offset:2px}
+  .rp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:18px;border:2px solid;border-radius:9px;background:#fff}
+  .rp em{color:#333}
+  .nonphys{margin:8px 10px 0;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .np-l{color:#555}
+  .tk-h .ftag{margin-right:2px}
+  .tk-h b{margin-left:6px}
+
+  .chh{display:flex;justify-content:space-between;align-items:center}
+  .zt{display:inline-flex;align-items:center;gap:4px}
+  .zt button{border:1px solid #888;background:#fff;border-radius:3px;font-size:12px;min-width:26px;height:22px;padding:0 6px;cursor:pointer}
+  .zt button:focus-visible{outline:2px solid #1a57a6;outline-offset:1px}
+  .zv{font-size:11px;color:#444;min-width:36px;text-align:center}
+  .zwrap{overflow:hidden;touch-action:none}
+  .zwrap.pannable{cursor:grab}
+  .zwrap.panning{cursor:grabbing;user-select:none}
+  .zwrap .sgrid{aspect-ratio:var(--ar,4/1);grid-auto-rows:1fr;width:100%}
+  .zwrap .slot{min-height:0;overflow:hidden}
+  .zwrap .sgrid{container-type:inline-size}
+  .zwrap .sp{gap:calc(var(--ps,2cqw)*.3)}
+  .zwrap .pp,.zwrap .mg{width:var(--ps,2cqw);height:var(--ps,2cqw)}
+  .zwrap .rp{width:calc(var(--ps,2cqw)*1.25);height:var(--ps,2cqw);border-radius:calc(var(--ps,2cqw)/2)}
+  .zwrap .slot.unit{display:flex;flex-direction:column}
+  .zwrap .slot.unit .sp{flex:1;align-items:center;justify-content:space-evenly}
+  .tk-iss{border:1px solid #e3c5c5;background:#fff;border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+  .tk-il{font-weight:600;color:#333}
+  .tk-row{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:8px}
+
+  /* v14: alarm chips, Links view, live toggle */
+  .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 10px 8px;font-size:12px}
+  .chips .cl{color:#555}.chips .sep{margin-left:8px}
+  .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #b9bec5;background:#fff;border-radius:11px;padding:1px 9px;font:inherit;cursor:pointer}
+  .chip.zero{color:#666}.chip.zero .dot{background:#cfcfcf}
+  .chip.on{background:#3b4a5c;color:#fff;border-color:#3b4a5c}
+  .chip:focus-visible,.seg2 span:focus-visible{outline:2px solid #1a57a6;outline-offset:1px}
+  .seg2.live span{cursor:pointer}
+  .topo{display:grid;grid-template-columns:92px 82px 1fr 104px;gap:8px;align-items:start;margin:0 10px;font-size:12px}
+  .eth,.node2{background:#fff;border:1px solid #b9bec5;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+  .eth .leg{display:flex;flex-direction:column;gap:2px}
+  .nt{font-weight:600}
+  .node2 .ico{margin-bottom:2px}
+  .lgrp{border:1px solid #b9bec5;border-radius:6px;background:#fff;padding:4px 6px}
+  .lgh{font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between}
+  .lrow{display:grid;grid-template-columns:104px 1fr 92px;gap:6px;align-items:center;padding:3px 4px;border-left:3px solid transparent}
+  .lrow.pa{border-left-color:#b9bec5;border-top:1px solid #eee}
+  .lrow.pb{border-left-color:#b9bec5}
+  .lrow.sel{background:#eef4fb;outline:1px solid #1a57a6}
+  .lend{display:flex;flex-direction:column;gap:1px}
+  .lend.r{color:#444}
+  .loc{color:#555;font-size:11px}
+  .cg{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12px}
+  .lmid{display:flex;flex-direction:column;gap:1px}
+  .arw{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:11px;position:relative}
+  .arw .ln{height:2px;grid-column:1;grid-row:1}
+  .arw .hd{grid-column:2;grid-row:1;font-size:9px;line-height:1}
+  .arw.back{grid-template-columns:auto 1fr}
+  .arw.back .hd{grid-column:1}.arw.back .ln{grid-column:2}
+  .arw .lab{grid-column:1/-1;grid-row:2;white-space:nowrap}
+  .txl{white-space:nowrap}
+  .md.wide{grid-template-columns:minmax(0,1fr) 440px}
+  .lend.r{white-space:nowrap}
+  .arw.g .ln{background:#2e9e3e}.arw.g .hd,.arw.g .lab{color:#2e7d32}
+  .arw.y .ln{background:#e0a800}.arw.y .hd{color:#e0a800}.arw.y .lab{color:#6b4e00}
+  .arw.r .ln{background:#c62828}.arw.r .hd,.arw.r .lab{color:#b71c1c}
+  .txl{color:#444;font-size:11px;padding:1px 0}
+  .info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid #6b7480;background:#fff;color:#3b4a5c;font:600 10px/1 Georgia,serif;font-style:italic;cursor:help;position:relative;vertical-align:middle;padding:0;margin-left:3px}
+  .info:hover::after,.info:focus-visible::after{content:"DRAFT · " attr(data-tip);position:absolute;z-index:20;left:50%;top:20px;transform:translateX(-50%);width:240px;background:#26303b;color:#fff;font:400 12px/1.4 system-ui,sans-serif;font-style:normal;text-align:left;padding:7px 9px;border-radius:5px;white-space:normal}
+  .info:focus-visible{outline:2px solid #1a57a6;outline-offset:1px}
+  .seg2+.info{margin:0 0 8px -4px}
+  .lstack{display:flex;flex-direction:column;gap:8px}
+  .lpair{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:start}
+  .topo:has(.lstack){grid-template-columns:96px 96px 1fr}
+  .arw.n .ln{background:#9e9e9e}.arw.n .hd,.arw.n .lab{color:#555}
+  .eth .hint{display:flex;flex-wrap:wrap;gap:3px}
+  .lrow1{display:grid;grid-template-columns:74px 42px minmax(56px,1fr) 42px 110px;gap:6px;align-items:center;padding:3px 4px;border-left:3px solid transparent;font-size:12px}
+  .lrow1.pa{border-left-color:#b9bec5;border-top:1px solid #eee}.lrow1.pb{border-left-color:#b9bec5}
+  .lrow1.sel{background:#eef4fb;outline:1px solid #1a57a6}
+  .lrow1 .nm{display:inline-flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap}
+  .lrow1 .loc{white-space:nowrap;font-size:11px}
+  .lrow1 .tg{min-width:0}.lrow1 .tg .ftag{white-space:normal;font-size:11px;max-width:100%;align-items:flex-start;line-height:1.25}.lrow1 .tg .ftag .dot{margin-top:4px;flex:none}
+  .ar{display:flex;flex-direction:column;gap:3px}
+  .a{display:block;height:2px;position:relative;margin:0 7px}
+  .a.fw::after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left:6px solid;border-left-color:inherit;border-right:0}
+  .a.bw::before{content:"";position:absolute;left:-1px;top:-3px;border:4px solid transparent;border-right:6px solid;border-right-color:inherit;border-left:0}
+  .a.g{background:#2e9e3e;border-color:#2e9e3e}.a.y{background:#e0a800;border-color:#e0a800}.a.r{background:#c62828;border-color:#c62828}.a.n{background:#9e9e9e;border-color:#9e9e9e}
+  .lcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .lcol .ftag{white-space:normal;max-width:100%;align-items:flex-start;line-height:1.25}
+  .lcol .ftag .dot{margin-top:4px;flex:none}
+  .lcol .node2,.lcol .eth{min-width:0;overflow-wrap:break-word}
+  .lcol .ftag{font-size:11px;padding-left:6px;padding-right:6px}
+  .topo{grid-template-columns:112px 1fr 104px !important}
+  .topo:has(.lstack){grid-template-columns:112px 1fr !important}
+  .topo.t3{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) !important;column-gap:0 !important;row-gap:8px;align-items:start}
+  .t3 .colh{font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.04em;padding:0 10px 4px;text-align:center}
+  .t3 .lstack,.t3 .lpair{display:contents}
+  .t3 .lcol{grid-column:1;grid-row:2/-1;padding-right:10px;align-self:start}
+  .t3 .lgrp{grid-column:2;margin:0 10px}
+  .t3 .node2.rem{grid-column:3;margin-left:10px;align-self:stretch;border-left-width:1px}
+  .w.wopen{grid-column:1/-1;border-style:solid;border-color:#b9bec5;background:#fff;color:#222}
+  .woh{display:flex;gap:6px;align-items:baseline;margin-bottom:6px;flex-wrap:wrap}.woh .hint{margin-left:auto;color:#666;font-size:11px}
+  .hlrow{display:grid;grid-template-columns:1fr 34px 1fr;gap:8px;align-items:center}
+  .hl{border:1px solid #d5d9de;border-radius:6px;padding:6px 8px}
+  .hlh{font-size:12px;color:#444;margin-bottom:4px}
+  .kv{display:grid;grid-template-columns:repeat(3,auto auto);justify-content:start;gap:2px 10px;font-size:12px}
+  .kv .k{color:#666;white-space:nowrap}.kv .v{white-space:nowrap}.kv .v.r{color:#b71c1c;font-weight:600}
+  .hlar{display:flex;flex-direction:column;align-items:center;color:#777;font-size:11px;line-height:1.1}
+  .cpick{display:inline-flex;align-items:center;gap:2px}
+  .cpick button{border:1px solid #9aa3ad;background:#fff;border-radius:4px;width:22px;height:22px;font:inherit;cursor:pointer;padding:0}
+  .cpick select{font:600 12px system-ui,sans-serif;border:1px solid #9aa3ad;border-radius:4px;padding:2px 4px;background:#fff}
+  .cpick :disabled{color:#666;background:#f3f4f6;cursor:default}
+  .cpick :focus-visible{outline:2px solid #1a57a6;outline-offset:1px}
+  .hlar .g{color:#2e9e3e}.hlar .r{color:#c62828}.hlar .y{color:#e0a800}.hlar span{font-size:13px}
+  .wnote{font-size:11px;color:#555;margin-top:5px}
+  .lrow1{grid-template-columns:52px 1fr 52px !important;grid-template-areas:"nm nm tg" "l ar r";row-gap:3px !important;padding:5px 6px !important}
+  .lrow1>:nth-child(1){grid-area:nm}.lrow1>:nth-child(2){grid-area:l}.lrow1>.ar{grid-area:ar}.lrow1>:nth-child(4){grid-area:r;text-align:right}
+  .lrow1>.tg{grid-area:tg;justify-self:end}
+  .lrow1 .tg .ftag{white-space:nowrap !important}
+  .lrow1+.lrow1{border-top:1px solid #eef0f2}
+  .strip .f .l{white-space:nowrap}
+  .strip .f .dn{font-size:13px;margin-top:-4px}
+  .pmrow{display:flex;align-items:center;gap:6px}.pmrow .info{margin:0}
+  [hidden]{display:none !important}
+  .t3 .node2,.t3 .eth{background:#f3f4f6 !important}
+  /* v29: icon tree in a gutter, cards same width */
+  .pane[data-v=issues]{position:relative}
+  .pane[data-v=issues] .node{position:relative;margin-left:86px !important;grid-template-columns:230px 1fr auto !important}
+  .pane[data-v=issues] .node>.ico{position:absolute;top:50%;transform:translateY(-50%);background:#f3f4f6;border-radius:3px;padding:1px;width:18px;height:18px;z-index:1}
+  .pane[data-v=issues] .node.l1>.ico{left:-78px}
+  .pane[data-v=issues] .node.l2>.ico{left:-56px}
+  .pane[data-v=issues] .node.l3>.ico{left:-34px}
+  .tlines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+  .tlines path{fill:none;stroke:#aab2bd;stroke-width:1}
+  .empty{margin:14px 10px;padding:28px 16px;text-align:center;background:#fff;border:1px dashed #c9ced6;border-radius:6px;color:#444;display:flex;flex-direction:column;gap:6px}
+  .empty .em-t{color:#2e7d32;font-weight:700;font-size:14px}
+  /* v37: connector line Link -> its Remote */
+  .t3 .node2.rem{position:relative;overflow:visible;align-self:start !important}
+  .t3 .lgrp{align-self:start !important}
+  .t3 .node2.rem::before{content:"";position:absolute;top:var(--ct,50%);right:100%;width:var(--cw,21px);border-top:2px solid #8a929c}
+  .logo-ph{height:36px;margin:0 0 14px;border:1px dashed #999;border-radius:3px;background:repeating-linear-gradient(45deg,#f3f3f3 0 6px,#e9e9e9 6px 12px);display:flex;align-items:center;justify-content:center;font-size:11px;color:#666}
+  /* existing widgets, on demand */
+  .wid{display:grid;grid-template-columns:1fr;gap:10px}
+  .w{border:1px dashed #aaa;background:#f6f6f6;padding:8px 10px;color:#555;font-size:12px}
+
+  .notes{direction:rtl;text-align:right;background:#fffdf3;border:1px solid #e0d9b8;padding:10px 14px;width:1366px;margin-top:8px}
+  .notes ol{margin:0;padding-right:20px}
+  .notes li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Dashboard - layout sketch (low-fi, v53)</h1>
+<p class="sub">Top to bottom: overview strip, exceptions area, existing widgets on demand. Exceptions: Issues view (left) + ticket of the selected fault (right). All numbers and alarm names are placeholders.</p>
+
+<!-- ================= A. All Outdoor, all OK ================= -->
+<h2>A. IP-50EX, All Outdoor - all OK (click Links | Issues | Panel)</h2>
+<div class="app live-app" id="scA">
+  <div class="nav"><div class="logo-ph" role="img" aria-label="Company logo placeholder">Company logo</div>Search<br><b>Dashboard</b><br>Configuration<br>Alarms<br>Performance Monitoring<br>› Advanced Settings</div>
+  <div class="main">
+    <div class="pagehead"><span>IP-50EX / Millimeter wave radio: Dashboard</span><span>refresh · ? · ⋮</span></div>
+
+    <div class="strip">
+      <div class="f"><span class="l">Equipment</span><span class="v">IP-50EX<span class="chip">All Outdoor</span></span></div>
+      <div class="f"><span class="l">Name</span><span class="v">Unit #01_111</span></div>
+      <div class="f"><span class="l">IP</span><span class="v">192.168.1.80</span></div>
+      <div class="f"><span class="l">Uptime <button type="button" class="info" aria-label="Time since the unit started. Resets after a reboot." data-tip="Time since the unit started. Resets after a reboot.">i</button></span><span class="v">22 h, 28 m</span></div>
+      <div class="f"><span class="l">Configuration</span><span class="v">1+0 / 1 carrier</span></div>
+      <div class="counts">
+                <div class="cnt"><b>4</b><div><span class="nl" title="Configuration &gt; Ports">Ports ↗</span></div></div><span class="arr">▷</span>
+        <div class="cnt"><b>3</b><div><span class="nl" title="Configuration &gt; Ports">Connected ↗</span></div></div>
+      </div>
+      <div class="barbox"><div class="leg"><span class="g nl" title="Configuration &gt; Ports, filtered">● 3 OK</span><span class="n nl" title="Configuration &gt; Ports, filtered">● 1 disabled</span></div><div class="pmrow"><button type="button" class="info" aria-label="Connected: ports that are operating. Fault: an enabled port that is not operating, or has a critical alarm. Degraded: operating with a minor issue. Disabled: port not enabled." data-tip="Connected: ports that are operating. Fault: an enabled port that is not operating, or has a critical alarm. Degraded: operating with a minor issue. Disabled: port not enabled.">i</button><span class="pmap big"><i style="background:#2e9e3e" title="Port 1"></i><i style="background:#2e9e3e" title="Port 2"></i><i style="background:#2e9e3e" title="Port 3"></i><i style="background:#cfcfcf" title="Port 4"></i></span></div></div>
+    </div>
+
+    <div class="exc">
+      <div class="exh"><span class="t">No issues <button type="button" class="info" aria-label="Issues are components that need attention. The tags count active alarms by severity. Other: issues without an alarm, such as a disconnected cable." data-tip="Issues are components that need attention. The tags count active alarms by severity. Other: issues without an alarm, such as a disconnected cable.">i</button></span><span class="link">Alarms ↗</span></div>
+      <div class="md wide">
+        <div class="tree">
+          <div class="seg2 live"><span class="on" data-go="links">Links</span><span data-go="issues">Issues</span><span data-go="panel">Panel</span></div><button type="button" class="info" aria-label="Links: what connects to what. Issues: what needs attention. Panel: where it is on the unit." data-tip="Links: what connects to what. Issues: what needs attention. Panel: where it is on the unit.">i</button>
+          <div class="pane" data-v="links">
+          <div class="topo t3" style="grid-template-rows:auto auto"><div class="colh">Local</div><div class="colh">Links</div><div class="colh">Remote</div>
+            <div class="lcol"><div class="node2 loc"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Local</b><span>IP-50EX</span><span>192.168.1.80</span></div><div class="eth"><div class="nt">Ethernet</div><div class="leg"><span class="g">● 3 OK</span><span class="n">● 1 disabled</span></div><div class="hint">No port issues</div></div></div>
+            <div class="lgrp"><div class="lgh">Link 1 · 1+0</div><div class="lrow1 sel"><span class="nm"><span class="dot g"></span>Carrier 1</span><span class="loc" title="Radio interface 1" tabindex="0">R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Radio interface 1" tabindex="0">R1</span><span class="tg"></span></div></div>
+            <div class="node2 rem"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Remote</b><span>IP-50EX</span><span>192.168.1.81</span><span class="link">Open remote ↗</span></div>
+          </div>
+          </div>
+          <div class="pane" data-v="issues" hidden>
+          <div class="empty"><div class="em-t">✓ No issues</div><div>No active alarms. Unit, carrier and ports are OK.</div><div class="hint">Issues appear here when something needs attention.</div></div>
+          </div>
+          <div class="pane panelv" data-v="panel" hidden>
+          <div class="chassis"><div class="chh"><span>IP-50EX · ports (placeholder layout, ratio TBD from product photo)</span><span class="zt" role="toolbar" aria-label="Zoom"><button type="button" data-z="-" aria-label="Zoom out">−</button><span class="zv">100%</span><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="all" aria-label="Fit to window">All</button></span></div><div class="zwrap"><div class="sgrid" style="--ar:5/1;--ps:5cqw;grid-template-columns:1fr"><div class="slot unit"><div class="sh">All Outdoor unit</div><div class="sp"><i class="mg" title="Management port (not counted)"><em>M</em></i><i class="pp" style="background:#2e9e3e" title="Port 1"><em>1</em></i><i class="pp" style="background:#2e9e3e" title="Port 2"><em>2</em></i><i class="pp" style="background:#2e9e3e" title="Port 3"><em>3</em></i><i class="pp" style="background:#cfcfcf" title="Port 4"><em>4</em></i><i class="rp psel" style="border-color:#2e9e3e" title="Radio interface 1"><em>R1</em></i></div></div></div></div></div>
+          <div class="okline">No issues on the panel. Square = Ethernet port. Outlined R = radio interface.</div>
+          </div>
+        </div>
+        <div class="ticket">
+          <div class="tk-h"><span class="dot g"></span><b>Carrier 1 · Link 1 (1+0)</b><span class="tk-x">✕</span></div>
+          <div class="tk-sum">Both directions OK.</div>
+          <svg viewBox="0 0 420 90" width="100%" height="90" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Both directions OK">
+            <rect x="4" y="20" width="110" height="50" fill="#fff" stroke="#888"/><text x="59" y="42" text-anchor="middle" font-size="12">Local</text><text x="59" y="58" text-anchor="middle" font-size="11" fill="#555">R1</text>
+            <rect x="290" y="20" width="126" height="50" fill="#fff" stroke="#888"/><text x="353" y="42" text-anchor="middle" font-size="12">Remote</text><text x="353" y="58" text-anchor="middle" font-size="11" fill="#555">R1</text>
+            <line x1="118" y1="36" x2="282" y2="36" stroke="#2e9e3e" stroke-width="3"/><polygon points="282,31 282,41 290,36" fill="#2e9e3e"/>
+            <text x="210" y="28" text-anchor="middle" font-size="11" fill="#2e7d32">RSL -46 dBm at Remote</text>
+            <line x1="122" y1="56" x2="288" y2="56" stroke="#2e9e3e" stroke-width="3"/><polygon points="122,51 122,61 114,56" fill="#2e9e3e"/>
+            <text x="210" y="74" text-anchor="middle" font-size="11" fill="#2e7d32">RSL -45 dBm at Local</text>
+          </svg>
+          <table>
+            <tr><th></th><th>Local</th><th>Remote</th></tr>
+            <tr><td>Unit</td><td>IP-50EX · R1</td><td>IP-50EX · 192.168.1.81 · R1</td></tr>
+            <tr><td>RSL <button type="button" class="info" aria-label="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal." data-tip="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal.">i</button></td><td>-45 dBm</td><td>-46 dBm</td></tr>
+            <tr><td>MSE</td><td>-36 dB</td><td>-35 dB</td></tr>
+            <tr><td>TX</td><td>10 dBm</td><td>10 dBm</td></tr>
+            <tr><td>TX freq. / Channel</td><td>73500.000 MHz / 2000 MHz</td><td>83500.000 MHz / 2000 MHz</td></tr>
+            <tr><td>&lt;Reserved value&gt;</td><td>&lt;value&gt;</td><td>&lt;value&gt;</td></tr>
+          </table>
+          <div class="tk-act"><button type="button" class="btn2">Open remote</button><button type="button" class="btn2">Radio PM</button><button type="button" class="btn2">Configure (TBD)</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wid">
+      <div class="w">Widgets</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= B. Indoor, exceptions in all groups ================= -->
+<h2>B. IP-20N, Indoor, 2 links - exceptions in unit, carriers, cards and ports (click Links | Issues | Panel, and the alarm tags)</h2>
+<div class="app live-app" id="scB">
+  <div class="nav"><div class="logo-ph" role="img" aria-label="Company logo placeholder">Company logo</div>Search<br><b>Dashboard</b><br>Configuration<br>Alarms<br>Performance Monitoring<br>› Advanced Settings</div>
+  <div class="main">
+    <div class="pagehead"><span>IP-20N / Microwave radio: Dashboard</span><span>refresh · ? · ⋮</span></div>
+
+    <div class="strip">
+      <div class="f"><span class="l">Equipment</span><span class="v">IP-20N<span class="chip">Indoor</span></span></div>
+      <div class="f"><span class="l">Name</span><span class="v">Site North</span></div>
+      <div class="f"><span class="l">IP</span><span class="v">192.168.1.80</span></div>
+      <div class="f"><span class="l">Uptime <button type="button" class="info" aria-label="Time since the unit started. Resets after a reboot." data-tip="Time since the unit started. Resets after a reboot.">i</button></span><span class="v">3 d, 4 h</span></div>
+      <div class="f"><span class="l">Configuration</span><span class="v">2 links / 6 carriers</span><span class="r dn">1 carrier down</span></div>
+      <div class="counts">
+        <div class="cnt"><b>7</b><div><span class="nl" title="Configuration &gt; Cards">Cards ↗</span></div></div><span class="arr">▷</span>
+        <div class="cnt"><b>10</b><div><span class="nl" title="Configuration &gt; Ports">Ports ↗</span></div></div><span class="arr">▷</span>
+        <div class="cnt"><b>5</b><div><span class="nl" title="Configuration &gt; Ports">Connected ↗</span></div></div>
+      </div>
+      <div class="barbox"><div class="leg"><span class="r nl" title="Configuration &gt; Ports, filtered">● 1 fault</span><span class="y nl" title="Configuration &gt; Ports, filtered">● 1 degraded</span><span class="g nl" title="Configuration &gt; Ports, filtered">● 4 OK</span><span class="n nl" title="Configuration &gt; Ports, filtered">● 4 disabled</span></div><div class="pmrow"><button type="button" class="info" aria-label="Connected: ports that are operating. Fault: an enabled port that is not operating, or has a critical alarm. Degraded: operating with a minor issue. Disabled: port not enabled." data-tip="Connected: ports that are operating. Fault: an enabled port that is not operating, or has a critical alarm. Degraded: operating with a minor issue. Disabled: port not enabled.">i</button><span class="pmap big"><i style="background:#c62828" title="Port 1"></i><i style="background:#e0a800" title="Port 2"></i><i style="background:#2e9e3e" title="Port 3"></i><i style="background:#2e9e3e" title="Port 4"></i><i style="background:#2e9e3e" title="Port 5"></i><i style="background:#2e9e3e" title="Port 6"></i><i style="background:#cfcfcf" title="Port 7"></i><i style="background:#cfcfcf" title="Port 8"></i><i style="background:#cfcfcf" title="Port 9"></i><i style="background:#cfcfcf" title="Port 10"></i></span></div></div>
+    </div>
+
+    <div class="exc">
+      <div class="exh"><span class="t">6 issues: device · 1 carrier · 2 cards · 2 ports <button type="button" class="info" aria-label="Issues are components that need attention. The tags count active alarms by severity. Other: issues without an alarm, such as a disconnected cable." data-tip="Issues are components that need attention. The tags count active alarms by severity. Other: issues without an alarm, such as a disconnected cable.">i</button></span><span class="link">Alarms ↗</span></div>
+      <div class="md wide">
+        <div class="tree">
+          <div class="seg2 live"><span class="on" data-go="links">Links</span><span data-go="issues">Issues</span><span data-go="panel">Panel</span></div><button type="button" class="info" aria-label="Links: what connects to what. Issues: what needs attention. Panel: where it is on the unit." data-tip="Links: what connects to what. Issues: what needs attention. Panel: where it is on the unit.">i</button>
+          <div class="pane" data-v="issues" hidden>
+          <div class="chips"><span class="cl">Alarms:</span><button type="button" class="chip" data-sev="crit"><span class="dot r"></span>1 Critical</button><button type="button" class="chip" data-sev="maj"><span class="dot r"></span>3 Major</button><button type="button" class="chip" data-sev="min"><span class="dot y"></span>2 Minor</button><button type="button" class="chip" data-sev="warn"><span class="dot y"></span>1 Warning</button><span class="cl sep">Other issues:</span><button type="button" class="chip" data-sev="other">1</button></div>
+          <div class="node l1" data-a="warn min"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Device · IP-20N</b><span class="why"><span class="ftag y"><span class="dot y"></span>Temperature high</span> <span class="plus">+1</span></span><span class="more">5 items below</span></div>
+          <div class="node l2 sel" data-a="maj"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 2 · Carrier 3<span class="why"><span class="ftag r"><span class="dot r"></span>RSL low</span> <span class="plus">+1</span></span><span class="more"></span></div>
+          <div class="node l2"><span class="ico" title="Card"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/></svg></span><b>Slot 2 · Ethernet card</b><span class="why"></span><span class="more">2 ports</span></div>
+          <div class="node l3" data-a="other"><span class="ico" title="Port"><svg viewBox="0 0 16 16"><rect x="3" y="4" width="10" height="9" rx="1"/><rect x="6" y="2" width="4" height="3"/></svg></span>Port 3 (SFP)<span class="why"><span class="ftag r"><span class="dot r"></span>Link down</span></span></div>
+          <div class="node l3" data-a="min"><span class="ico" title="Port"><svg viewBox="0 0 16 16"><rect x="3" y="4" width="10" height="9" rx="1"/><rect x="6" y="2" width="4" height="3"/></svg></span>Port 5 (SFP)<span class="why"><span class="ftag y"><span class="dot y"></span>&lt;alarm&gt;</span></span></div>
+          <div class="node l2" data-a="crit"><span class="ico" title="Card"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/></svg></span><b>Slot 4 · Radio card</b><span class="why"><span class="ftag r"><span class="dot r"></span>Card failure</span></span><span class="more">affects 1 carrier</span></div>
+          <div class="node l3 der"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 2 · Carrier 4<span class="why">down, caused by card failure ▸</span></div>
+          <div class="node l2" data-a="maj"><span class="ico" title="Card"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/></svg></span><b>Slot 6</b><span class="why"><span class="ftag r"><span class="dot r"></span>Card missing</span></span><span class="more"></span></div>
+          <div class="okline">4 cards OK · Link 1 (2+0 XPIC) OK</div>
+          </div>
+          <div class="pane panelv" data-v="panel" hidden>
+          <div class="chassis"><div class="chh"><span>IP-20N 2RU · front panel (placeholder layout, ~5.4:1, 10 slots; real layout TBD from product photo)</span><span class="zt" role="toolbar" aria-label="Zoom"><button type="button" data-z="-" aria-label="Zoom out">−</button><span class="zv">100%</span><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="all" aria-label="Fit to window">All</button></span></div><div class="zwrap"><div class="sgrid" style="--ar:5.4/1;--ps:1.5cqw;grid-template-columns:repeat(5,1fr)"><div class="slot "><div class="sh" title="Plus RU ports (TBD)">Slot 1 · Named interfaces</div><div class="sp"><i class="mg" title="Management port (not counted)"><em>M</em></i><i class="pp" style="background:#2e9e3e" title="Port 1"><em>1</em></i><i class="pp" style="background:#cfcfcf" title="Port 2"><em>2</em></i></div></div><div class="slot "><div class="sh">Slot 2 · Ethernet</div><div class="sp"><i class="pp" style="background:#2e9e3e" title="Port 1"><em>1</em></i><i class="pp" style="background:#2e9e3e" title="Port 2"><em>2</em></i><i class="pp psel" style="background:#c62828" title="Port 3"><em>3</em></i><i class="pp" style="background:#2e9e3e" title="Port 4"><em>4</em></i><i class="pp" style="background:#e0a800" title="Port 5"><em>5</em></i><i class="pp" style="background:#cfcfcf" title="Port 6"><em>6</em></i><i class="pp" style="background:#cfcfcf" title="Port 7"><em>7</em></i><i class="pp" style="background:#cfcfcf" title="Port 8"><em>8</em></i></div></div><div class="slot "><div class="sh">Slot 3 · Radio</div><div class="sp"><i class="rp" style="border-color:#2e9e3e" title="Radio port 1"><em>R1</em></i><i class="rp" style="border-color:#c62828" title="Radio port 2"><em>R2</em></i></div></div><div class="slot bad"><div class="sh">Slot 4 · Radio</div><div class="sp"><i class="rp" style="border-color:#c62828" title="Radio port 1"><em>R1</em></i></div></div><div class="slot "><div class="sh">Slot 5 · Radio</div><div class="sp"><i class="rp" style="border-color:#2e9e3e" title="Radio port 1"><em>R1</em></i></div></div><div class="slot missing"><div class="sh">Slot 6 · Empty · expected &lt;type&gt;</div><div class="sp"></div></div><div class="slot "><div class="sh">Slot 7 · Radio</div><div class="sp"><i class="rp" style="border-color:#2e9e3e" title="Radio port 1"><em>R1</em></i><i class="rp" style="border-color:#2e9e3e" title="Radio port 2"><em>R2</em></i></div></div><div class="slot "><div class="sh">Slot 8 · Power / Fan (TBD, not counted)</div><div class="sp"></div></div><div class="slot"><div class="sh">Slot 9 · &lt;type&gt;</div></div><div class="slot"><div class="sh">Slot 10 · &lt;type&gt;</div></div></div></div></div>
+          <div class="nonphys"><span class="np-l">Not on panel:</span> <span class="ftag y"><span class="dot y"></span>Temperature high</span> <span class="ftag y"><span class="dot y"></span>Supply voltage low</span></div>
+          <div class="okline">Square = Ethernet port (counted in Ports). Outlined R = radio interface (shown in carriers). M = management port (not counted). Click a port or card to open its ticket.</div>
+          </div>
+          <div class="pane" data-v="links">
+          <div class="topo t3" style="grid-template-rows:auto repeat(2,auto)"><div class="colh">Local</div><div class="colh">Links</div><div class="colh">Remote</div>
+            <div class="lcol"><div class="node2 loc"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Local</b><span>IP-20N</span><span>192.168.1.80</span><span class="ftag y"><span class="dot y"></span>Temperature high</span></div><div class="eth"><div class="nt">Ethernet</div><div class="leg"><span class="r">● 1 fault</span><span class="y">● 1 degraded</span><span class="g">● 4 OK</span><span class="n">● 4 disabled</span></div><div class="hint"><span class="ftag r"><span class="dot r"></span>Port 3</span> <span class="ftag y"><span class="dot y"></span>Port 5</span></div></div></div>
+            <div class="lstack">
+              <div class="lpair"><div class="lgrp"><div class="lgh">Link 1 · 2+0 XPIC <span class="hint">brackets = XPIC pair</span></div><div class="lrow1 pa"><span class="nm"><span class="dot g"></span>Carrier 1</span><span class="loc" title="Slot 7, Port 1 (radio interface)" tabindex="0">S7/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 3, Port 1 (radio interface)" tabindex="0">S3/R1</span><span class="tg"></span></div><div class="lrow1 pb"><span class="nm"><span class="dot g"></span>Carrier 2</span><span class="loc" title="Slot 7, Port 2 (radio interface)" tabindex="0">S7/R2</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 3, Port 2 (radio interface)" tabindex="0">S3/R2</span><span class="tg"></span></div></div><div class="node2 rem"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Remote</b><span>IP-20N</span><span>192.168.1.84</span><span class="link">Open remote ↗</span></div></div>
+              <div class="lpair"><div class="lgrp"><div class="lgh">Link 2 · 4+0 · 1 down</div><div class="lrow1 sel"><span class="nm"><span class="dot r"></span>Carrier 3</span><span class="loc" title="Slot 3, Port 2 (radio interface)" tabindex="0">S3/R2</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw r"></i><i class="a bw g"></i></span><span class="loc" title="Slot 5, Port 1 (radio interface)" tabindex="0">S5/R1</span><span class="tg"><span class="ftag r"><span class="dot r"></span>RSL low</span></span></div><div class="lrow1"><span class="nm"><span class="dot n"></span>Carrier 4</span><span class="loc" title="Slot 4, Port 1 (radio interface)" tabindex="0">S4/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw n"></i><i class="a bw n"></i></span><span class="loc" title="Slot 5, Port 2 (radio interface)" tabindex="0">S5/R2</span><span class="tg"><span class="ftag r"><span class="dot r"></span>Slot 4 card failure</span></span></div><div class="lrow1"><span class="nm"><span class="dot g"></span>Carrier 5</span><span class="loc" title="Slot 3, Port 1 (radio interface)" tabindex="0">S3/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 6, Port 1 (radio interface)" tabindex="0">S6/R1</span><span class="tg"></span></div><div class="lrow1"><span class="nm"><span class="dot g"></span>Carrier 6</span><span class="loc" title="Slot 5, Port 1 (radio interface)" tabindex="0">S5/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 6, Port 2 (radio interface)" tabindex="0">S6/R2</span><span class="tg"></span></div></div><div class="node2 rem"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Remote</b><span>IP-20N</span><span>192.168.1.82</span><span class="link">Open remote ↗</span></div></div>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="ticket">
+          <div class="tk-h"><span class="dot r"></span><b>Carrier 3 · Link 2 (4+0)</b><span class="tk-x">✕</span></div>
+          <div class="tk-iss"><div class="tk-il">2 issues</div>
+            <div class="tk-row"><span class="ftag r"><span class="dot r"></span>RSL low</span><span>-78 dBm at Remote</span><span class="link">alarm ↗</span></div>
+            <div class="tk-row"><span class="ftag r"><span class="dot r"></span>MSE low</span><span>-21 dB at Remote</span><span class="link">alarm ↗</span></div>
+          </div>
+          <div class="tk-sum">The Local → Remote direction is weak.</div>
+          <svg viewBox="0 0 420 90" width="100%" height="90" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Local to Remote direction weak">
+            <rect x="4" y="20" width="110" height="50" fill="#fff" stroke="#888"/><text x="59" y="42" text-anchor="middle" font-size="12">Local</text><text x="59" y="58" text-anchor="middle" font-size="11" fill="#555">Slot 3, Port 2</text>
+            <rect x="290" y="20" width="126" height="50" fill="#fff" stroke="#888"/><text x="353" y="42" text-anchor="middle" font-size="12">Remote</text><text x="353" y="58" text-anchor="middle" font-size="11" fill="#555">Slot 5, Port 1</text>
+            <line x1="118" y1="36" x2="282" y2="36" stroke="#c62828" stroke-width="3"/><polygon points="282,31 282,41 290,36" fill="#c62828"/>
+            <text x="210" y="28" text-anchor="middle" font-size="11" fill="#c62828">RSL -78 dBm at Remote</text>
+            <line x1="122" y1="56" x2="288" y2="56" stroke="#2e9e3e" stroke-width="3"/><polygon points="122,51 122,61 114,56" fill="#2e9e3e"/>
+            <text x="210" y="74" text-anchor="middle" font-size="11" fill="#2e7d32">RSL -52 dBm at Local</text>
+          </svg>
+          <table>
+            <tr><th></th><th>Local</th><th>Remote</th></tr>
+            <tr><td>Unit</td><td>IP-20N · Slot 3, Port 2</td><td>IP-20N · 192.168.1.82 · Slot 5, Port 1</td></tr>
+            <tr><td>RSL <button type="button" class="info" aria-label="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal." data-tip="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal.">i</button></td><td>-52 dBm</td><td class="r">-78 dBm</td></tr>
+            <tr><td>MSE</td><td>-38 dB</td><td class="r">-21 dB</td></tr>
+            <tr><td>TX</td><td>18 dBm</td><td>18 dBm</td></tr>
+            <tr><td></td><td colspan="2" class="hint">TX shows "Muted" when not transmitting, with the reason if expected.</td></tr>
+            <tr><td>TX freq. / Channel</td><td>18200.000 MHz / 56 MHz</td><td>17200.000 MHz / 56 MHz</td></tr>
+            <tr><td>&lt;Reserved value&gt;</td><td>Profile 8 · 128 QAM</td><td>Profile 8 · 128 QAM</td></tr>
+          </table>
+          
+          <div class="tk-act"><button type="button" class="btn2">Open remote</button><button type="button" class="btn2">Radio PM</button><button type="button" class="btn2">Configure (TBD)</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wid">
+      <div class="w">Widgets</div>
+    </div>
+  </div>
+</div>
+
+<h2>C. IP-20N, 8+0 XPIC, storm day - 3 carriers down, 2 degraded (click Links | Issues | Panel, and the alarm tags)</h2>
+<div class="app" id="scD">
+  <div class="nav"><div class="logo-ph" role="img" aria-label="Company logo placeholder">Company logo</div>Search<br><b>Dashboard</b><br>Configuration<br>Alarms<br>Performance Monitoring<br>› Advanced Settings</div>
+  <div class="main">
+    <div class="pagehead"><span>IP-20N / Microwave radio: Dashboard</span><span>refresh · ? · ⋮</span></div>
+    <div class="strip">
+      <div class="f"><span class="l">Equipment</span><span class="v">IP-20N<span class="chip">Indoor</span></span></div>
+      <div class="f"><span class="l">Name</span><span class="v">Site North</span></div>
+      <div class="f"><span class="l">IP</span><span class="v">192.168.1.80</span></div>
+      <div class="f"><span class="l">Uptime <button type="button" class="info" aria-label="Time since the unit started. Resets after a reboot." data-tip="Time since the unit started. Resets after a reboot.">i</button></span><span class="v">3 d, 4 h</span></div>
+      <div class="f"><span class="l">Configuration</span><span class="v">8+0 XPIC / 8 carriers</span><span class="r dn">3 carriers down</span></div>
+      <div class="counts">
+        <div class="cnt"><b>7</b><div><span class="nl">Cards ↗</span></div></div><span class="arr">▷</span>
+        <div class="cnt"><b>10</b><div><span class="nl">Ports ↗</span></div></div><span class="arr">▷</span>
+        <div class="cnt"><b>6</b><div><span class="nl">Connected ↗</span></div></div>
+      </div>
+      <div class="barbox"><div class="leg"><span class="g nl">● 6 OK</span><span class="n nl">● 4 disabled</span></div><div class="pmrow"><button type="button" class="info" aria-label="Connected: ports that are operating. Fault: an enabled port that is not operating, or has a critical alarm. Degraded: operating with a minor issue. Disabled: port not enabled." data-tip="Connected: ports that are operating. Fault: an enabled port that is not operating, or has a critical alarm. Degraded: operating with a minor issue. Disabled: port not enabled.">i</button><span class="pmap big"><i style="background:#2e9e3e"></i><i style="background:#2e9e3e"></i><i style="background:#2e9e3e"></i><i style="background:#2e9e3e"></i><i style="background:#2e9e3e"></i><i style="background:#2e9e3e"></i><i style="background:#cfcfcf"></i><i style="background:#cfcfcf"></i><i style="background:#cfcfcf"></i><i style="background:#cfcfcf"></i></span></div></div>
+    </div>
+    <div class="exc">
+      <div class="exh"><span class="t">5 issues: 5 carriers <button type="button" class="info" aria-label="Issues are components that need attention. The tags count active alarms by severity. Other: issues without an alarm, such as a disconnected cable." data-tip="Issues are components that need attention. The tags count active alarms by severity. Other: issues without an alarm, such as a disconnected cable.">i</button></span><span class="link">Alarms ↗</span></div>
+      <div class="md wide">
+        <div class="tree">
+          <div class="seg2 live"><span class="on" data-go="links">Links</span><span data-go="issues">Issues</span><span data-go="panel">Panel</span></div><button type="button" class="info" aria-label="Links: what connects to what. Issues: what needs attention. Panel: where it is on the unit." data-tip="Links: what connects to what. Issues: what needs attention. Panel: where it is on the unit.">i</button>
+          <div class="pane" data-v="issues" hidden>
+          <div class="chips"><span class="cl">Alarms:</span><button type="button" class="chip" data-sev="crit"><span class="dot r"></span>3 Critical</button><button type="button" class="chip" data-sev="maj"><span class="dot r"></span>2 Major</button><button type="button" class="chip zero" data-sev="min"><span class="dot y"></span>0 Minor</button><button type="button" class="chip" data-sev="warn"><span class="dot y"></span>2 Warning</button><span class="cl sep">Other issues:</span><button type="button" class="chip zero" data-sev="other">0</button></div>
+          <div class="node l1"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Device · IP-20N</b><span class="why"></span><span class="more">5 items below</span></div>
+          <div class="node l2 sel" data-a="crit maj"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 1 · Carrier 5<span class="why"><span class="ftag r"><span class="dot r"></span>No signal</span> <span class="plus">+1</span></span><span class="more"></span></div><div class="node l2" data-a="crit maj"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 1 · Carrier 6<span class="why"><span class="ftag r"><span class="dot r"></span>No signal</span> <span class="plus">+1</span></span><span class="more"></span></div><div class="node l2" data-a="crit"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 1 · Carrier 8<span class="why"><span class="ftag r"><span class="dot r"></span>No signal</span></span><span class="more"></span></div><div class="node l2" data-a="warn"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 1 · Carrier 3<span class="why"><span class="ftag y"><span class="dot y"></span>RSL low</span></span><span class="more"></span></div><div class="node l2" data-a="warn"><span class="ico" title="Carrier"><svg viewBox="0 0 16 16"><line x1="8" y1="8" x2="8" y2="15"/><path d="M5 5a4 4 0 0 1 6 0M3 3a7 7 0 0 1 10 0"/><circle cx="8" cy="8" r="1"/></svg></span>Link 1 · Carrier 4<span class="why"><span class="ftag y"><span class="dot y"></span>RSL low</span></span><span class="more"></span></div>
+          <div class="okline">3 carriers OK · all cards and ports OK</div>
+        </div>
+          <div class="pane" data-v="panel" hidden>
+          <div class="chassis"><div class="chh"><span>IP-20N 2RU · front panel (placeholder layout, ~5.4:1, 10 slots; real layout TBD from product photo)</span><span class="zt" role="toolbar" aria-label="Zoom"><button type="button" data-z="-" aria-label="Zoom out">−</button><span class="zv">100%</span><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="all" aria-label="Fit to window">All</button></span></div><div class="zwrap"><div class="sgrid" style="--ar:5.4/1;--ps:1.5cqw;grid-template-columns:repeat(5,1fr)"><div class="slot"><div class="sh" title="Plus RU ports (TBD)">Slot 1 · Named interfaces</div><div class="sp"><i class="mg"><em>M</em></i><i class="pp" style="background:#2e9e3e"><em>1</em></i><i class="pp" style="background:#cfcfcf"><em>2</em></i></div></div><div class="slot"><div class="sh">Slot 2 · Ethernet</div><div class="sp"><i class="pp" style="background:#2e9e3e"><em>1</em></i><i class="pp" style="background:#2e9e3e"><em>2</em></i><i class="pp" style="background:#2e9e3e"><em>3</em></i><i class="pp" style="background:#2e9e3e"><em>4</em></i><i class="pp" style="background:#2e9e3e"><em>5</em></i><i class="pp" style="background:#cfcfcf"><em>6</em></i><i class="pp" style="background:#cfcfcf"><em>7</em></i><i class="pp" style="background:#cfcfcf"><em>8</em></i></div></div><div class="slot"><div class="sh">Slot 3 · Radio</div><div class="sp"><i class="rp" style="border-color:#2e9e3e" title="Carrier"><em>R1</em></i><i class="rp" style="border-color:#2e9e3e" title="Carrier"><em>R2</em></i></div></div><div class="slot"><div class="sh">Slot 4 · Radio</div><div class="sp"><i class="rp" style="border-color:#e0a800" title="Carrier"><em>R1</em></i><i class="rp" style="border-color:#e0a800" title="Carrier"><em>R2</em></i></div></div><div class="slot"><div class="sh">Slot 5 · Radio</div><div class="sp"><i class="rp" style="border-color:#c62828" title="Carrier"><em>R1</em></i><i class="rp" style="border-color:#c62828" title="Carrier"><em>R2</em></i></div></div><div class="slot"><div class="sh">Slot 6 · Ethernet</div><div class="sp"></div></div><div class="slot"><div class="sh">Slot 7 · Radio</div><div class="sp"><i class="rp" style="border-color:#2e9e3e" title="Carrier"><em>R1</em></i><i class="rp" style="border-color:#c62828" title="Carrier"><em>R2</em></i></div></div><div class="slot"><div class="sh">Slot 8 · Power / Fan (TBD, not counted)</div><div class="sp"></div></div><div class="slot"><div class="sh">Slot 9 · &lt;type&gt;</div></div><div class="slot"><div class="sh">Slot 10 · &lt;type&gt;</div></div></div></div></div>
+          <div class="okline">8 radio interfaces (R) = 8 carriers. Slot 6 placeholder.</div>
+        </div>
+          <div class="pane" data-v="links">
+          <div class="topo t3" style="grid-template-rows:auto auto"><div class="colh">Local</div><div class="colh">Links</div><div class="colh">Remote</div>
+            <div class="lcol"><div class="node2 loc"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Local</b><span>IP-20N</span><span>192.168.1.80</span></div><div class="eth"><div class="nt">Ethernet</div><div class="leg"><span class="g">● 6 OK</span><span class="n">● 4 disabled</span></div><div class="hint">No port issues</div></div></div>
+            <div class="lgrp"><div class="lgh">Link 1 · 8+0 XPIC <button type="button" class="info" aria-label="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal." data-tip="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal.">i</button> <span class="hint">brackets = XPIC pair</span></div><div class="lrow1 pa"><span class="nm"><span class="dot g"></span>Carrier 1</span><span class="loc" title="Slot 3, Port 1 (radio interface)" tabindex="0">S3/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 3, Port 1 (radio interface)" tabindex="0">S3/R1</span><span class="tg"></span></div><div class="lrow1 pb"><span class="nm"><span class="dot g"></span>Carrier 2</span><span class="loc" title="Slot 3, Port 2 (radio interface)" tabindex="0">S3/R2</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 3, Port 2 (radio interface)" tabindex="0">S3/R2</span><span class="tg"></span></div><div class="lrow1 pa"><span class="nm"><span class="dot y"></span>Carrier 3</span><span class="loc" title="Slot 4, Port 1 (radio interface)" tabindex="0">S4/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw y"></i><i class="a bw y"></i></span><span class="loc" title="Slot 4, Port 1 (radio interface)" tabindex="0">S4/R1</span><span class="tg"><span class="ftag y"><span class="dot y"></span>RSL low</span></span></div><div class="lrow1 pb"><span class="nm"><span class="dot y"></span>Carrier 4</span><span class="loc" title="Slot 4, Port 2 (radio interface)" tabindex="0">S4/R2</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw y"></i><i class="a bw y"></i></span><span class="loc" title="Slot 4, Port 2 (radio interface)" tabindex="0">S4/R2</span><span class="tg"><span class="ftag y"><span class="dot y"></span>RSL low</span></span></div><div class="lrow1 pa sel"><span class="nm"><span class="dot r"></span>Carrier 5</span><span class="loc" title="Slot 5, Port 1 (radio interface)" tabindex="0">S5/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw r"></i><i class="a bw r"></i></span><span class="loc" title="Slot 5, Port 1 (radio interface)" tabindex="0">S5/R1</span><span class="tg"><span class="ftag r"><span class="dot r"></span>No signal</span></span></div><div class="lrow1 pb"><span class="nm"><span class="dot r"></span>Carrier 6</span><span class="loc" title="Slot 5, Port 2 (radio interface)" tabindex="0">S5/R2</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw r"></i><i class="a bw r"></i></span><span class="loc" title="Slot 5, Port 2 (radio interface)" tabindex="0">S5/R2</span><span class="tg"><span class="ftag r"><span class="dot r"></span>No signal</span></span></div><div class="lrow1 pa"><span class="nm"><span class="dot g"></span>Carrier 7</span><span class="loc" title="Slot 7, Port 1 (radio interface)" tabindex="0">S7/R1</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw g"></i><i class="a bw g"></i></span><span class="loc" title="Slot 7, Port 1 (radio interface)" tabindex="0">S7/R1</span><span class="tg"></span></div><div class="lrow1 pb"><span class="nm"><span class="dot r"></span>Carrier 8</span><span class="loc" title="Slot 7, Port 2 (radio interface)" tabindex="0">S7/R2</span><span class="ar" title="Top: Local to Remote. Bottom: Remote to Local. Color = receiving side."><i class="a fw r"></i><i class="a bw g"></i></span><span class="loc" title="Slot 7, Port 2 (radio interface)" tabindex="0">S7/R2</span><span class="tg"><span class="ftag r"><span class="dot r"></span>No signal</span></span></div></div>
+            <div class="node2 rem"><span class="ico" title="Device"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><line x1="4" y1="8" x2="9" y2="8"/><circle cx="12" cy="8" r=".8"/></svg></span><b>Remote</b><span>IP-20N</span><span>192.168.1.82</span><span class="link">Open remote ↗</span></div>
+          </div>
+        </div>
+        </div>
+        <div class="ticket">
+          <div class="tk-h"><span class="ftag r"><span class="dot r"></span>No signal</span> <span class="plus">+1</span><b>Carrier 5 · Link 1 (8+0 XPIC)</b><span class="tk-x">✕</span></div>
+          <div class="tk-iss"><div class="tk-il">2 issues</div>
+            <div class="tk-row"><span class="ftag r"><span class="dot r"></span>No signal</span><span>at Remote and at Local</span><span class="link">alarm ↗</span></div>
+            <div class="tk-row"><span class="ftag r"><span class="dot r"></span>&lt;XPIC alarm&gt;</span><span>XPIC pair: Carrier 6, also no signal</span><span class="link">alarm ↗</span></div>
+          </div>
+          <div class="tk-sum">Both directions lost. Carrier 6 (same XPIC pair) is affected the same way.</div>
+          <svg viewBox="0 0 420 90" width="100%" height="90" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Both directions lost">
+            <rect x="4" y="20" width="110" height="50" fill="#fff" stroke="#888"/><text x="59" y="42" text-anchor="middle" font-size="12">Local</text><text x="59" y="58" text-anchor="middle" font-size="11" fill="#555">Slot 5, Port 1</text>
+            <rect x="290" y="20" width="126" height="50" fill="#fff" stroke="#888"/><text x="353" y="42" text-anchor="middle" font-size="12">Remote</text><text x="353" y="58" text-anchor="middle" font-size="11" fill="#555">Slot 5, Port 1</text>
+            <line x1="118" y1="36" x2="282" y2="36" stroke="#c62828" stroke-width="3" stroke-dasharray="6 4"/><polygon points="282,31 282,41 290,36" fill="#c62828"/>
+            <text x="210" y="28" text-anchor="middle" font-size="11" fill="#c62828">No signal at Remote</text>
+            <line x1="122" y1="56" x2="288" y2="56" stroke="#c62828" stroke-width="3" stroke-dasharray="6 4"/><polygon points="122,51 122,61 114,56" fill="#c62828"/>
+            <text x="210" y="74" text-anchor="middle" font-size="11" fill="#c62828">No signal at Local</text>
+          </svg>
+          <table>
+            <tr><th></th><th>Local</th><th>Remote</th></tr>
+            <tr><td>Unit</td><td>IP-20N · Slot 5, Port 1</td><td>IP-20N · 192.168.1.82 · Slot 5, Port 1</td></tr>
+            <tr><td>RSL <button type="button" class="info" aria-label="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal." data-tip="RSL: the strength of the signal received at this side. MSE: the quality of the received signal. A more negative value means a cleaner signal.">i</button></td><td class="r">No signal</td><td class="r">No signal</td></tr>
+            <tr><td>MSE</td><td>N/A</td><td>N/A</td></tr>
+            <tr><td>XPI</td><td>N/A</td><td>N/A</td></tr>
+            <tr><td>TX</td><td>18 dBm</td><td>18 dBm</td></tr>
+            <tr><td>TX freq. / Channel</td><td>18450.000 MHz / 56 MHz</td><td>17450.000 MHz / 56 MHz</td></tr>
+            <tr><td>&lt;Reserved value&gt;</td><td>N/A</td><td>N/A</td></tr>
+          </table>
+          <div class="tk-act"><button type="button" class="btn2">Open remote</button><button type="button" class="btn2">Radio PM</button><button type="button" class="btn2">Configure (TBD)</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="wid">
+      <div class="w">Widgets</div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <ol>
+    <li>שלוש שכבות מלמעלה למטה: הפס העליון (מבנה של עופר), אזור החריגים, ואזור Widgets (התוכן ייקבע בהמשך, Excel 119).</li>
+    <li>אזור החריגים: ניווט משמאל וכרטיס תקלה מימין. בורר Links | Issues | Panel מחליף רק את הניווט; הכרטיס זהה. ברירת מחדל Links (Excel 106).</li>
+    <li>Issues (לשעבר Tree): כל שורה היא רכיב (מכשיר > ערוצים ו-Cards > פורטים), עם אייקון רכיב, תגית צבע לתקלה הראשית ו-"+1". נגזרות מקופלות (Slot 4).</li>
+    <li>Panel (לשונית בתרחיש B): איור חזית המכשיר, כולל רכיבים תקינים. כרטיס תקול במסגרת אדומה, Slot חסר במסגרת מקווקוות. תקלות שאינן פיזיות (טמפרטורה, מתח) כתגיות מתחת לאיור. סרגל זום מעל האיור: −, +, All (חזרה לתצוגה מלאה). פריסת ה-Slots היא placeholder, לפי תצוגת המארז בפרוטוטייפ של פיני.</li>
+    <li>ריבוע = פורט Ethernet (נספר ב-Ports). R עם מסגרת = ממשק רדיו (מוצג ב-carriers, לא נספר). M = פורט ניהול (לא נספר). רדיו ב-Slots 3, 4, 5, 7 כמו בפרוטוטייפ של פיני: 6 ממשקים = 6 carriers. Carrier 3 = Slot 3, R2.</li>
+    <li>Slot 4 · Radio card · Card failure: תקלת שורש שמפילה את Carrier 4 (נגזר, מקופל, לא נספר). לכן "1 down" ב-Configuration. Slot 8 (Power/Fan, TBD) לא נספר ב-7 Cards: 7 = Slots 1 עד 7, כולל 6 החסר.</li>
+    <li>כותרת = מצב כללי, סופרים רכיבים בחריגה = 6. Ports: 1 fault + 1 degraded + 4 OK + 4 disabled = 10. Connected = פורטים שפועלים בפועל = 5.</li>
+    <li>שם התצוגה Issues (החלטת עופר): אותה מילה כמו בכותרת ("6 issues"). לא "Alerts", כדי לא להתנגש עם "Alarms" של Ceragon, ומפני שחלק מהחריגים אינם התראות.</li>
+    <li>תגיות חומרה (Issues בלבד, מעל הרשימה): "Alarms:" סופרות התראות פעילות לפי 4 הדרגות של Ceragon. "Other issues" סופרת רכיבים בחריגה בלי התראה. לחיצה מסננת את הרשימה במקום, לחיצה נוספת מבטלת. מונה 0 אפור. מיפוי הדרגות לצבעים לבירור מול פיני (ALM-01).</li>
+    <li>תרחיש C (8+0 XPIC ביום סערה): הבורר Links | Issues | Panel פעיל. Links: Ethernet משמאל (בלי קווים לקישור, לבירור מול יוסי), Local, קבוצת הקישור עם כל 8 ה-Carriers יחד, Remote. שורה אחת לכל Carrier (החלטת עופר, v18): שם, Slot מקומי, שני חצים בלי טקסט (צבע לפי הצד הקולט), Slot מרוחק, ותגית התקלה בלבד. כל הערכים (RSL, Tx, תדר, רוחב ערוץ, Reserved) רק ב-ticket. זוגות XPIC מסומנים בסוגר. ברירת מחדל Links (Excel 106).</li>
+    <li>Configuration בקישור יחיד לפי הכלל: "8+0 XPIC / 8 carriers · 3 down". צהוב לא נכלל ב-down. לבירור מול יוסי: האם Carrier שנפל ב-8+0 מוריד רק קיבולת, או שיש מינימום שמתחתיו הקישור כולו down (LINK-02).</li>
+    <li>מקום שמור לערך רדיו נוסף (RAD-07): שורה "&lt;Reserved value&gt;" בכרטיס ה-Carrier לכל צד. מחזיק טקסט ("Profile 8 · 128 QAM") או מספר עם יחידה ("9,914 Mbps"). הבחירה בין פרופיל ואפנון (RAD-09) לקצב משוער (RAD-08) לבירור מול פיני. בלי קליטה: N/A.</li>
+    <li>"No signal" במקום 99- (RAD-11). XPI מוצג N/A כשאין קליטה.</li>
+    <li>אייקוני (i) עם הסבר קצר (Excel 52, HELP-01), לטכנאי החדש: ליד Uptime, Connected ומקרא הפורטים, כותרת אזור החריגים ותגיות החומרה, RSL ו-MSE, והמתג. ליד הכותרת או התווית, לא בכל שורה. מעבר עכבר או פוקוס מקלדת מציג את ההסבר. כל הניסוחים DRAFT לאימות מול יוסי.</li>
+    <li>שני תרחישי קצה, אותם עקרונות (החלטת עופר): B = יחידה עם חריגים מכל הסוגים, C = קישור 8+0 ביום סערה. בשניהם המתג Issues | Panel | Links ותגיות החומרה פעילים. תצוגת Panel של B (לשעבר תרחיש C) היא לשונית. ה-ticket זהה בכל הלשוניות.</li>
+    <li>כלל הספירה בתגיות: "Alarms" = מספר ההתראות הפעילות (סך המונים = מספר ה-"alarm ↗" בכל ה-tickets). "Other issues" = רכיבים שכל התקלות שלהם בלי התראה. B: Critical = Slot 4; Major = Carrier 3 (RSL low, MSE low) + Slot 6; Minor = Port 5 + Supply voltage low; Warning = Temperature high; Other = Port 3 (Link down בלבד). C: Critical = Carriers 5, 6, 8 (No signal; ב-8 בכיוון Remote בלבד); Major = Carriers 5, 6 (XPIC alarm); Warning = Carriers 3, 4 (RSL low). כלל: התראה אחת = חומרה אחת.</li>
+    <li>תרחיש D (ווידג'ט Radio Link פתוח) הוסר ב-v32, וב-v33 גם הווידג'ט המקופל Radio Link הוסר מהשורה, החלטת עופר: Links כברירת מחדל, Carrier נבחר תמיד וכרטיס עם ערכים גם ל-Carrier תקין עונים על ערכי הרדיו במבט ראשון (Excel 20-23, 38).</li>
+    <li>שורת Carrier ב-Links בשתי שורות (החלטת עופר v24): ראשונה - שם ותגית התקלה; שנייה - מיקום מקומי, חצים, מיקום מרוחק.</li>
+    <li>מיקום ב-Links בפורמט מקוצר "S3/R1" (Slot / ממשק רדיו; החלטת עופר v23, R במקום P ב-v27, כמו סימון R ב-Panel, כדי לא להתנגש עם "P1" של פורט Ethernet). בשאר המקומות (ticket, Panel) נשאר "Slot 3, Port 1". tooltip עם הפורמט המלא (החלטת עופר v25). הנחה לאימות מול יוסי (Excel 40): הקיצור לא מופיע בפרוטוטייפ של פיני, ו-"P1" משמש שם לפורטי Ethernet באיור IP-50EX. ב-All Outdoor (בלי Slot, Excel 39): "R1" בלבד.</li>
+    <li>Uptime (החלטת עופר v28): "22 h, 28 m". חריגה מ-CeraOS הקיים, שבו "min" (בפרוטוטייפ וב-"System up time"). הפורמט עם ימים ("3 d, 4 h") הוא הנחה, אין לו מקור. הנתון: Uptime של היחידה מאז שעלתה (Excel 42).</li>
+    <li>מבנה רשימת Issues (הצעת עופר, v29): האייקונים מחוץ לכרטיסים, בטור משמאל, ויוצרים את עץ ההיררכיה עם קווי חיבור. כל הכרטיסים ברוחב אחיד ובלי indent, כך שגם התגיות מיושרות לטור אחד.</li>
+    <li>כלל ההיררכיה ב-Issues: רכיב מקונן מתחת לרכיב אחר רק כשההורה הוא סיבת השורש שלו (Slot 4 > Carrier 4), או כשהוא יושב פיזית ברכיב תקול (Slot 2 > Ports). Carrier שיושב ב-Slot תקין מופיע ישירות מתחת ל-Device. ב-C כל ה-Carriers מתחת ל-Device (סיבת השורש היא הנתיב, לא ציוד); זוג XPIC לא מקונן, הקשר מוסבר ב-ticket. שורת Link כהורה רק אם יוסי יאשר מינימום ל-down (LINK-02).</li>
+    <li>ברירת המחדל בבורר (החלטת עופר v31): Links, ואחריו Issues ו-Panel. תקף גם ב-A: הבורר תמיד שם, וכשאין חריגים Issues מציג empty state. ב-A ה-Carrier היחיד נבחר כברירת מחדל, כך שערכי הרדיו מוצגים בכרטיס במבט ראשון (הצעת UX). במבט ראשון נשארות הכותרת "N issues" ו-"Alarms ↗" מעל הבורר (Excel 109).</li>
+    <li>תמיד יש Carrier נבחר ב-Links (היועץ המקצועי v31): בלי בחירה של המשתמש נבחר ה-Carrier החמור ביותר, ואם אין חריג - Carrier 1. הכרטיס מציג ערכים גם ל-Carrier תקין. כל ה-Carriers בבת אחת (התקנה, סערה, השוואת H/V) - בווידג'ט הקיים "RSL · MSE · XPI · Availability", טבלה לפי דרישה. ערכי A: TX 10 dBm לאימות מול יוסי; תדר E-band FDD עם הפרדה של 10 GHz.</li>
+    <li>אזור הווידג'טים (v35, החלטת עופר): בינתיים ריבוע אפור אחד, "Widgets", במקום Current alarms ו-RSL · MSE (· XPI) · Availability. התוכן שלו ייקבע כשנעבוד על האזור.</li>
+    <li>איור חצי הקישור בכרטיס (v36): מופיע בכל שלושת התרחישים. קו מלא = יש קליטה (ירוק תקין, אדום חלש); קו מקווקו אדום = No signal לא צפוי. אם TX מושתק (Muted), החץ שיוצא מהצד המושתק אפור מקווקו: מצב צפוי ולא תקלה (RAD-03, RAD-04; הצעת היועץ המקצועי).</li>
+    <li>Links (v39, החלטת עופר): קבוצת ה-Link וכרטיס ה-Remote שלה תמיד באותו גובה - הגובה המינימלי שמציג את כל התוכן של שניהם. קו אפור מחבר ביניהם במרכז הגובה.</li>
+    <li>Panel (v44, החלטת עופר): האיור ביחס הגובה-רוחב של המכשיר האמיתי (כאן placeholder, היחס יילקח מתמונת מוצר). נפתח תמיד ב-Fit to width = 100%: רוחב האיור = רוחב המסגרת, והגובה נגזר מהיחס. זום מגדיל את האיור כולו, כולל הפורטים ומיקומם (100% עד 300%, pan בגרירה כשהוא רחב מהמסגרת, בלי סרגלי גלילה; גם בחיצי המקלדת); הטקסט נשאר בגודל קבוע וקריא. מיקום הפורטים ב-IP-50EX placeholder עד תמונת מוצר. All מחזיר ל-100%. (v42): מסגרת האיור ממלאת מראש את כל הגובה הזמין, כמו ברוחב. בלי גלילה פנימית: אם בזום האיור גבוה מהמסגרת, היא גדלה.</li>
+    <li>פס עליון (v48): "N down" בשורה משלו מתחת לערך ה-Configuration, כדי שהפס לא יחרוג ברוחב בתצורות ארוכות (8+0 XPIC).</li>
+    <li>IP-20N (v52, היועץ המקצועי): 2RU = 10 Slots (פרוטוטייפ; 1RU = 5 Slots), חזית 19 אינץ' ביחס ~5.4:1. Slots 9-10 placeholder. ה-Configuration בפס: "N carriers down" בשורה משלו. lock הוסר - אין לו מקור (לשאול את אילנה דרך פיני). לפיני: תמונות מוצר לשני הדגמים.</li>
+    <li>הדשבורד לקריאה בלבד, בלי עריכה. הספירות בפס (Cards, Ports, Connected) ופריטי המקרא הם קישורים לאזור Configuration (Cards או Ports, מסונן לפי מה שנלחץ). בכרטיס התקלה "Configure ↗" לעמוד הרכיב. היעדים לא ידועים עדיין (שלב ההגדרות נדחה, HELP-02): הנחה.</li>
+    <li>ביחידה חיצונית אין ספירת Cards (Excel 39). המונח Cards בכל המסך, לבירור מול יוסי.</li>
+    <li>סדר התקלות (בעץ ובכרטיס) לפי חומרה, הגבוהה ראשונה (החלטת עופר). ההנחה: החומרה תואמת את זיהוי תקלת השורש; ההחלטה הסופית של צוות המוצר (Excel 46). Negotiation מוצג כתוצאה בפועל, ו-N/A כשהפורט לא פועל.</li>
+    <li>"Card missing" = תקלה רק אם הוגדר ל-Slot כרטיס צפוי. Slot ריק בלי הגדרה אינו תקלה. פורטים של כרטיס חסר לא נספרים ב-Ports.</li>
+    <li>Name ("Site North") = placeholder. ערך לא זמין = N/A, לעולם לא ערך אחרון שנשמר. האם יש ליחידה שדה שם - לבירור מול פיני. שמות התראות, ספים, LLDP וקישור להגדרות - placeholder.</li>
+  </ol>
+</div>
+</div>
+<script>
+document.querySelectorAll('.chassis').forEach(function(c){
+  var g=c.querySelector('.sgrid'),v=c.querySelector('.zv'),z=1;
+  function set(n){z=Math.min(3,Math.max(1,n));g.style.width=(z*100)+'%';v.textContent=Math.round(z*100)+'%';}
+  function fit(){set(1);var w=g.parentNode;w.scrollLeft=0;if(window.fillPanel)fillPanel();}
+  c._fit=fit;
+  (function(w){var sx=0,sl=0,on=false,moved=false;
+    function can(){return w.scrollWidth>w.clientWidth+1;}
+    function upd(){w.classList.toggle('pannable',can());}
+    w.addEventListener('pointerdown',function(e){if(!can())return;on=true;moved=false;sx=e.clientX;sl=w.scrollLeft;w.setPointerCapture(e.pointerId);w.classList.add('panning');});
+    w.addEventListener('pointermove',function(e){if(!on)return;var d=e.clientX-sx;if(Math.abs(d)>3)moved=true;w.scrollLeft=sl-d;});
+    function end(){on=false;w.classList.remove('panning');}
+    w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+    w.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+    w.addEventListener('keydown',function(e){if(!can())return;if(e.key==='ArrowLeft'){w.scrollLeft-=40;e.preventDefault();}if(e.key==='ArrowRight'){w.scrollLeft+=40;e.preventDefault();}});
+    w.tabIndex=0;w.setAttribute('aria-label','Panel drawing. When zoomed in, drag or use the arrow keys to pan.');
+    c._upd=upd;new ResizeObserver(upd).observe(g);upd();
+  })(g.parentNode);
+  c.querySelectorAll('[data-z]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.z;if(k==='all')fit();else set(k==='+'?z+.25:z-.25);});});
+  var app=c.closest('.app');if(app)app.querySelectorAll('[data-go=panel]').forEach(function(b){b.addEventListener('click',function(){setTimeout(fit,0);});});
+});
+</script>
+<script>
+document.querySelectorAll('.seg2.live').forEach(function(sg){var d=sg.closest('.app');
+ d.querySelectorAll('[data-go]').forEach(function(b){b.tabIndex=0;b.addEventListener('click',function(){
+   d.querySelectorAll('[data-go]').forEach(function(x){x.classList.toggle('on',x===b)});
+   d.querySelectorAll('.pane').forEach(function(p){p.hidden=p.dataset.v!==b.dataset.go});d.querySelector('.md').classList.toggle('wide',b.dataset.go==='links');});});
+ d.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+   var on=!c.classList.contains('on');d.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});
+   if(on)c.classList.add('on');var f=on?c.dataset.sev:null;
+   var rows=[].slice.call(d.querySelectorAll('.pane[data-v=issues] .node'));
+   rows.forEach(function(n){if(n.classList.contains('l1'))return;var a=n.dataset.a;n.hidden=!!f&&!(a&&a.split(' ').indexOf(f)>-1);});
+   rows.forEach(function(n,i){if(!n.classList.contains('l3')||n.dataset.a)return;var j=i-1;while(j>=0&&!rows[j].classList.contains('l2'))j--;if(j>=0)n.hidden=rows[j].hidden;});
+   rows.forEach(function(n,i){if(!n.classList.contains('l2')||n.dataset.a)return;var k=i+1,any=false;while(k<rows.length&&rows[k].classList.contains('l3')){if(!rows[k].hidden)any=true;k++;}n.hidden=!!f&&!any;});
+   d.querySelectorAll('.okline').forEach(function(o){if(o.closest('.pane[data-v=issues]'))o.hidden=!!f;});});});
+});
+</script>
+<script>
+function drawTree(pane){if(!pane||pane.hidden)return;var old=pane.querySelector('.tlines');if(old)old.remove();
+ var pr=pane.getBoundingClientRect(),ns=[].slice.call(pane.querySelectorAll('.node')).filter(function(n){return !n.hidden});
+ var lv=function(n){return n.classList.contains('l1')?1:n.classList.contains('l2')?2:3};
+ var c=function(n){var r=n.querySelector('.ico').getBoundingClientRect();return{x:r.left+r.width/2-pr.left,y:r.top+r.height/2-pr.top,t:r.top-pr.top,b:r.bottom-pr.top,l:r.left-pr.left}};
+ var d='';ns.forEach(function(n,i){var L=lv(n);for(var j=i-1;j>=0;j--){if(lv(ns[j])<L){var p=c(ns[j]),k=c(n);d+='M'+p.x+' '+p.b+'V'+k.y+'H'+k.l;break;}}});
+ var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','tlines');sv.setAttribute('width',pr.width);sv.setAttribute('height',pr.height);
+ var pa=document.createElementNS('http://www.w3.org/2000/svg','path');pa.setAttribute('d',d);sv.appendChild(pa);pane.insertBefore(sv,pane.firstChild);}
+function drawAll(){document.querySelectorAll('.pane[data-v=issues]').forEach(drawTree)}
+window.addEventListener('load',drawAll);window.addEventListener('resize',drawAll);
+document.addEventListener('click',function(){setTimeout(drawAll,0)});
+</script>
+<script>
+function linkLines(){document.querySelectorAll('.t3 .node2.rem').forEach(function(r){var g=r.previousElementSibling;if(!g||!g.offsetHeight)return;g.style.minHeight='';r.style.minHeight='';var h=Math.max(g.offsetHeight,r.offsetHeight);g.style.minHeight=h+'px';r.style.minHeight=h+'px';var gr=g.getBoundingClientRect(),rr=r.getBoundingClientRect();var top=Math.max(gr.top,rr.top),bot=Math.min(gr.bottom,rr.bottom);r.style.setProperty('--ct',((top+bot)/2-rr.top)+'px');r.style.setProperty('--cw',(rr.left-gr.right+1)+'px');});}
+window.addEventListener('load',linkLines);window.addEventListener('resize',linkLines);document.addEventListener('click',function(){setTimeout(linkLines,0)});
+</script>
+<script>
+function fillPanel(){document.querySelectorAll('.pane[data-v=panel]').forEach(function(p){if(p.hidden)return;var c=p.querySelector('.chassis');if(!c)return;c.style.minHeight='';
+ var t=p.closest('.tree'),tb=t.getBoundingClientRect().bottom-parseFloat(getComputedStyle(t).paddingBottom),after=0,n=c.nextElementSibling;
+ while(n){var cs=getComputedStyle(n);after+=n.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);n=n.nextElementSibling;}
+ var h=tb-c.getBoundingClientRect().top-after-parseFloat(getComputedStyle(c).marginBottom);if(h>c.offsetHeight)c.style.minHeight=h+'px';});}
+window.addEventListener('load',fillPanel);window.addEventListener('resize',fillPanel);document.addEventListener('click',function(){setTimeout(fillPanel,0)});
+</script>
+</body>
+</html>
